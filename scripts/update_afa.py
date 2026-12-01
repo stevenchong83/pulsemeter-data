@@ -195,7 +195,7 @@ def select(findings, now_ym, text=""):
 # ---------------------------------------------------------------- decision (pure, unit-tested)
 
 def fmt_ym(ym):
-    return "%04d-%02d" % ym
+    return "%04d-%02d" ym
 
 
 def decide(today, old_rate, old_month, readings, fetch_errors, source_count):
