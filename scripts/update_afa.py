@@ -21,7 +21,7 @@ import re
 import sys
 import time
 import urllib.request
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 DEFAULT_URLS = [
     "https://www.singlebuyer.com.my/Generation-Info-Tariff/automatic-fuel-adjustment-%28afa%29",
@@ -242,7 +242,7 @@ def fetch(url, tries=3, timeout=30, max_bytes=3 * 1024 * 1024):
     last = None
     for attempt in range(tries):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html,*/*"})
+            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html,*/*", "Cache-Control": "no-cache", "Pragma": "no-cache"})
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 data = r.read(max_bytes + 1)
                 if len(data) > max_bytes:
@@ -265,8 +265,36 @@ def set_output(key, value):
             f.write("%s=%s\n" % (key, value))
 
 
+def read_source(url, cur):
+    text = html_to_text(fetch(url))
+    found = find_all(text)
+    picked, ambiguous, latest = select(found, cur, text)
+    return found, picked, ambiguous, latest
+
+
+def read_source_fresh(url, cur):
+    """
+    Like read_source, but if the page only shows months older than the current one, fetch it once more with a
+    cache-busting query string. A CDN/proxy can serve the runner an older copy than a phone browser sees.
+    """
+    result = read_source(url, cur)
+    latest = result[3]
+    if latest is not None and latest < cur:
+        busted = url + ("&" if "?" in url else "?") + "_cb=%d" % int(time.time())
+        print("  newest month on the page is %s (< %s); retrying once with a cache-buster" % (fmt_ym(latest), fmt_ym(cur)))
+        try:
+            again = read_source(busted, cur)
+            if again[3] is not None and again[3] > latest:
+                print("  the retry returned newer content (%s)" % fmt_ym(again[3]))
+                return again
+        except Exception as e:  # noqa: BLE001
+            print("  retry failed:", e)
+    return result
+
+
 def main():
-    today = datetime.now(MYT).date()
+    forced = os.environ.get("AFA_TODAY")  # testing only, YYYY-MM-DD
+    today = date.fromisoformat(forced) if forced else datetime.now(MYT).date()
     with open(JSON_PATH, encoding="utf-8") as f:
         pack = json.load(f)
     d = pack["data"]
@@ -278,13 +306,11 @@ def main():
     cur = (today.year, today.month)
     for url in URLS:
         try:
-            text = html_to_text(fetch(url))
+            found, picked, ambiguous, latest = read_source_fresh(url, cur)
         except Exception as e:  # noqa: BLE001
             errors.append("%s: %s" % (url, e))
             print("FETCH FAILED", url, e)
             continue
-        found = find_all(text)
-        picked, ambiguous, latest = select(found, cur, text)
         print("%s -> %s%s latest=%s" % (url, picked, " AMBIGUOUS" if ambiguous else "", latest))
         for rate, ym, score, tier in sorted(found, key=lambda x: (x[1], x[3], x[2])):
             print("    candidate %+.2f sen/kWh for %s (tier %d, score %d)" % (rate, fmt_ym(ym), tier, score))
