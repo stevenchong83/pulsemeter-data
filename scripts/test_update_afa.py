@@ -19,6 +19,11 @@ NOV_RATIONALE = """<h3>Why AFA surcharge</h3>
 <p>The AFA for November 2026 recorded a surcharge of RM562 million (equivalent to 5.47 sen/kWh), primarily driven by higher fuel prices, which resulted in increased electricity generation costs during the period.</p>
 <p>To cushion the impact of rising fuel costs on consumers, 34% of the AFA surcharge, amounting to RM192 million (equivalent to 1.87 sen/kWh), is mitigated through the utilisation of savings from the Energy Cost True-Up Adjustment (ECTUA) for July 2026. Therefore, as published by TNB in its website, the AFA surcharge to be implemented for November 2026 is reduced to 3.60 sen/kWh (equivalent to RM370 million).</p>
 <p>In line with the recent announcement by the Government, domestic consumers with monthly electricity consumption of 800 kWh and below will continue to be exempted from the AFA surcharge until December 2026.</p>"""
+# Text copied from the Single Buyer "AFA Rationale" tab (screenshot, 1 Dec 2026).
+DEC_RATIONALE = """<h3>Why AFA surcharge</h3>
+<p>The AFA for December 2026 recorded a surcharge of RM788 million (equivalent to 7.45 sen/kWh), primarily driven by higher fuel prices, which resulted in increased electricity generation costs during the period.</p>
+<p>To cushion the impact of rising fuel costs on consumers, 36% of the increased cost, amounting to RM284 million (equivalent to 2.68 sen/kWh), will be absorbed through the Kumpulan Wang Industri Elektrik (KWIE) fund with the other 13% of the AFA surcharge, amounting to RM104 million (equivalent to 0.98 sen/kWh), is mitigated through the utilisation of savings from the Energy Cost True-Up Adjustment (ECTUA) for July 2026. Therefore, as published by TNB in its website, the AFA surcharge to be implemented for December 2026 is RM401 million (equivalent to 3.79 sen/kWh).</p>
+<p>In line with the recent announcement by the Government, domestic consumers with monthly electricity consumption of 800 kWh and below will continue to be exempted from the AFA surcharge until December 2026.</p>"""
 OUTLOOK = """<h3>AFA Outlook</h3><p>The AFA outlook for December 2026 is projected at 4.46 sen/kWh, January 2027 at 7.59 sen/kWh and February 2027 at 6.10 sen/kWh.</p>
 <p>Previously, November 2026 was projected at 4.27 sen/kWh.</p>"""
 
@@ -28,6 +33,11 @@ class RationaleTests(unittest.TestCase):
         p, amb, _ = pick(NOV_RATIONALE + OUTLOOK, now=(2026, 11))
         self.assertFalse(amb)
         self.assertEqual((round(p[0], 2), p[1]), (3.60, (2026, 11)))
+
+    def test_december_page_picks_the_implemented_rate(self):
+        p, amb, _ = pick(DEC_RATIONALE + OUTLOOK, now=(2026, 12))
+        self.assertFalse(amb)
+        self.assertEqual((round(p[0], 2), p[1]), (3.79, (2026, 12)))
 
     def test_rationale_alone(self):
         p, amb, _ = pick(NOV_RATIONALE, now=(2026, 11))
