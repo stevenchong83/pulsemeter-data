@@ -1,8 +1,8 @@
 name: Update AFA and publish tariff.json
 
 on:
-      schedule:
-      - cron: "17 0,8,16 * * *"   # 3 times a day (UTC)
+  schedule:
+    - cron: "17 0,8,16 * * *"   # 3 times a day (UTC)
   workflow_dispatch:         # "Run workflow" button
   push:                      # you edited tariff.json by hand -> publish it
     branches: [main]
