@@ -24,7 +24,7 @@ import urllib.request
 from datetime import date, datetime, timedelta, timezone
 
 DEFAULT_URLS = [
-    "https://www.singlebuyer.com.my/Generation-Info-Tariff/automatic-fuel-adjustment-%28afa%29",
+    "https://www.singlebuyer.com.my/Generation-Info-Tariff/automated-fuel-adjustment-(afa)",
     "https://www.singlebuyer.com.my/Generation-Info-Tariff/generation-tariff",
 ]
 URLS = [u.strip() for u in os.environ.get("AFA_URLS", "").split(",") if u.strip()] or DEFAULT_URLS
